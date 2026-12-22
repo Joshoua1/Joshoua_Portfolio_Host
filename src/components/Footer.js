@@ -1,35 +1,12 @@
-// components/Footer.js
-import React from 'react';
-import { motion } from 'framer-motion';
+export const email = 'simonjoshoua23@gmail.com';
 
-const Footer = () => {
-  return (
-    <motion.footer
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1, duration: 0.5 }}
-    >
-      <div className="container">
-        <p>&copy; {new Date().getFullYear()} Joshoua Simon. All rights reserved.</p>
-        <div className="footer-links">
-          <motion.a 
-            href="#privacy"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            Privacy Policy
-          </motion.a>
-          <motion.a 
-            href="#terms"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            Terms of Service
-          </motion.a>
-        </div>
-      </div>
-    </motion.footer>
-  );
-};
+export function Profiles() {
+  return <div className="links">
+    <a href="https://github.com/Joshoua1">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/joshoua-simon-319718251/">LinkedIn ↗</a>
+  </div>;
+}
 
-export default Footer;
+export default function Footer() {
+  return <footer className="wrap row"><a href={'mailto:' + email}>{email}</a><Profiles/></footer>;
+}
