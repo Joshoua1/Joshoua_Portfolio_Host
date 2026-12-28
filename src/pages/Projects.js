@@ -5,12 +5,51 @@ import sneakerHubImage from '../Assets/Images/Sneaker.hub.png';
 import todoImage from '../Assets/Images/To-do.png';
 import agropediaImage from '../Assets/Images/Agropedia.png';
 import scholarshipImage from '../Assets/Images/Scholarship.png';
-import weatherImage from '../Assets/Images/simple weather.png';
+import { CloudSun } from 'lucide-react';
+import briefly from '../Assets/Images/Briefly.png';
+import indexwise from '../Assets/Images/Indexwise.png';
+import genesis from '../Assets/Images/Genesis.png';
+import daymark from '../Assets/Images/Daymark.png';
 import movieImage from '../Assets/Images/movie.png';
 import House from '../Assets/Images/House_price.png';
 import diabetes from '../Assets/Images/diabetes.png';
 
+const categories = {
+  ml: 'AI & machine learning', web: 'Web'
+};
+
 const projects = [
+  {
+    id: 'indexwise', title: 'Indexwise', category: 'ml', featured: true,
+    image: indexwise, stack: 'Python · pandas · scikit-learn',
+    description: 'I built a dashboard to evaluate NIFTY 50 forecasts. It shows how often the model makes a prediction, how often it is right and how many historical examples support each result.',
+    link: 'https://github.com/Joshoua1/Stocks-Pridiction'
+  },
+  {
+    id: 'briefly', title: 'Briefly', category: 'ml', featured: true,
+    image: briefly, stack: 'React · JavaScript · AI agents',
+    description: 'Four agents turn conversation notes into a checklist and an editable reply. Users can inspect how each agent identified, checked and prioritized commitments.',
+    link: 'https://github.com/Joshoua1/Briefly'
+  },
+  {
+    id: 'genesis', title: 'Genesis', category: 'web', image: genesis, featured: true,
+    stack: 'JavaScript · Simulation',
+    description: 'Run two villages from identical starting conditions, change the weather in one and compare how their food supplies recover after a drought.',
+    link: 'https://github.com/Joshoua1/Genesis'
+  },
+  {
+    id: 'daymark', title: 'Daymark', category: 'web', image: daymark,
+    stack: 'JavaScript · HTML · CSS',
+    description: 'A daily planner that fits tasks around fixed appointments, explains scheduling decisions and flags work that needs another time slot.',
+    link: 'https://github.com/Joshoua1/Daymark'
+  },
+  {
+    id: 'sky', title: 'SkyBloom', category: 'web', icon: CloudSun,
+    stack: 'React · JavaScript',
+    description: 'Search for a city or use your location to explore hourly and weekly forecasts, daylight hours and lunar events.',
+    link: 'https://github.com/Joshoua1/Simple-Weather',
+    demo: 'https://simple-weather-seven-kappa.vercel.app/'
+  },
   {
     id: 1,
     title: 'Sneaker Hub',
@@ -24,7 +63,7 @@ const projects = [
     title: 'Interactive To-Do List',
     description: 'An interactive to-do list application that helps you stay organized and productive.',
     image: todoImage,
-    link: 'https://to-do-list-eight-pearl.vercel.app/',
+    link: 'https://github.com/Joshoua1/To-Do_List',
     category: 'web'
   },
   {
@@ -32,9 +71,7 @@ const projects = [
     title: 'Agro Pedia',
     description: 'An agricultural information platform providing resources and knowledge for farmers.',
     image: agropediaImage,
-    link: '', // Removed the redirect link
-    category: 'web',
-    noRedirect: true // Added a flag to identify this project as non-redirecting
+    category: 'web'
   },
   {
     id: 4,
@@ -42,14 +79,6 @@ const projects = [
     description: 'A portal connecting students with available scholarship opportunities for their education.',
     image: scholarshipImage,
     link: 'https://github.com/Joshoua1/Scholarship-Portal',
-    category: 'web'
-  },
-  {
-    id: 5,
-    title: 'Simple Weather Application',
-    description: 'A basic weather application built with JavaScript and Weather Stack API.',
-    image: weatherImage,
-    link: '',
     category: 'web'
   },
   {
@@ -80,28 +109,40 @@ const projects = [
 
 export default function Projects({ featured = false }) {
   const [filter, setFilter] = useState('All');
-  const items = featured ? [projects[5], projects[3], projects[6]] : projects.filter(
-    item => filter === 'All' || (filter === 'Web') === (item.category === 'web')
-  );
+  const items = projects.filter(item => featured ? item.featured : filter === 'All' || item.category === filter);
   const Title = featured ? 'h2' : 'h1';
   return <section>
     <div className="row">
       <Title>{featured ? 'Selected projects' : 'Projects'}</Title>
-      {featured ? <Link to="/projects">All projects →</Link> :
-        <div className="filters">{['All', 'Web', 'Machine learning'].map(label =>
-          <button key={label} aria-pressed={label === filter} onClick={() => setFilter(label)}>{label}</button>
-        )}</div>}
+      {featured && <Link to="/projects">All projects →</Link>}
     </div>
+    {!featured && <>
+      <p>Explore my work in machine learning, simulations and web development.</p>
+      <div className="filters" role="group" aria-label="Filter projects">
+        {Object.entries({ All: 'All', ...categories }).map(([key, label]) =>
+          <button key={key} aria-pressed={key === filter} onClick={() => setFilter(key)}>{label}</button>
+        )}
+      </div>
+    </>}
     <div className="grid">{items.map(item =>
       <article key={item.id}>
-        <img loading="lazy" src={item.image} alt="" />
+        {item.image ? <img loading="lazy" src={item.image} alt="" /> :
+          <div className={'project-art ' + item.id} aria-hidden="true">
+            <item.icon size={62} strokeWidth={1.4}/>{item.title}
+          </div>}
         <div className="body">
-          <small>{item.category === 'web' ? 'Web development' : 'Machine learning'}</small>
+          <small>{categories[item.category]}</small>
           <h3>{item.title}</h3>
+          {item.stack && <div className="stack">{item.stack}</div>}
           <p>{item.description}</p>
-          {item.link && <a href={item.link} aria-label={'Open ' + item.title}>
-            {item.link.includes('github.com') ? 'View code' : 'Live demo'} <ArrowUpRight size={17}/>
-          </a>}
+          <div className="links project-links">
+            {[item.link, item.demo].filter(Boolean).map(url => {
+              const label = url.includes('github.com') ? 'View code' : 'Live demo';
+              return <a key={url} href={url} aria-label={label + ' for ' + item.title}>
+                {label} <ArrowUpRight size={17}/>
+              </a>;
+            })}
+          </div>
         </div>
       </article>
     )}</div>
