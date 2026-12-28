@@ -103,3 +103,19 @@ footer { padding: 28px 0; border-top: 1px solid #dae2df }
   .btn:hover, .filters button:hover { transform: translateY(-2px) }
   article a:hover svg { transform: translate(2px, -2px) }
 }
+
+.project-art {
+  aspect-ratio: 1.78;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: white;
+  font-size: 24px;
+  font-weight: 700;
+  background: radial-gradient(circle at 80% 0%, #167b75, transparent 70%), #10273e;
+}
+.sky { background: linear-gradient(140deg, #145779, #436fc1) }
+.stack { font-size: 14px; margin-top: 10px; color: #415972 }
+.project-links { margin-top: auto }

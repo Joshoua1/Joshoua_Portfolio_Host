@@ -3,12 +3,21 @@ import Projects from './pages/Projects';
 
 jest.mock('react-router-dom', () => ({ Link: 'a' }), { virtual: true });
 
-test('filters projects and avoids misdirecting weather visitors', () => {
+test('filters recent projects by category', () => {
   render(<Projects />);
-  expect(screen.getAllByRole('article')).toHaveLength(8);
-  fireEvent.click(screen.getByText('Web'));
-  expect(screen.getAllByRole('article')).toHaveLength(5);
-  expect(screen.getByText('Simple Weather Application').closest('article').querySelector('a')).toBeNull();
-  fireEvent.click(screen.getByText('Machine learning', { selector: 'button' }));
-  expect(screen.getAllByRole('article')).toHaveLength(3);
+  expect(screen.getAllByRole('article')).toHaveLength(12);
+  for (const [name, title, count] of [
+    ['Web', 'Agro Pedia', 7],
+    ['AI & machine learning', 'Indexwise', 5]
+  ]) {
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(screen.getAllByRole('article')).toHaveLength(count);
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  }
+});
+
+test('features the three selected projects', () => {
+  render(<Projects featured />);
+  expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent))
+    .toEqual(['Indexwise', 'Briefly', 'Genesis']);
 });
