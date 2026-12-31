@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Search, X } from 'lucide-react';
 import sneakerHubImage from '../Assets/Images/Sneaker.hub.png';
 import todoImage from '../Assets/Images/To-do.png';
 import agropediaImage from '../Assets/Images/Agropedia.png';
@@ -10,7 +10,7 @@ import briefly from '../Assets/Images/Briefly.png';
 import indexwise from '../Assets/Images/Indexwise.png';
 import genesis from '../Assets/Images/Genesis.png';
 import daymark from '../Assets/Images/Daymark.png';
-import movieImage from '../Assets/Images/movie.png';
+import movieImage from '../Assets/Images/Reelpick.png';
 import House from '../Assets/Images/House_price.png';
 import diabetes from '../Assets/Images/diabetes.png';
 
@@ -24,6 +24,13 @@ const projects = [
     image: indexwise, stack: 'Python · pandas · scikit-learn',
     description: 'I built a dashboard to evaluate NIFTY 50 forecasts. It shows how often the model makes a prediction, how often it is right and how many historical examples support each result.',
     link: 'https://github.com/Joshoua1/Stocks-Pridiction'
+  },
+  {
+    id: 6, title: 'Reelpick', category: 'ml', image: movieImage,
+    stack: 'Python · Flask · MovieLens · Supabase',
+    description: 'A movie recommendation system for films and TV series. Start with a favorite title, find similar picks and check where to watch. I used MovieLens ratings for film matching and TF-IDF to interpret mood searches.',
+    link: 'https://github.com/Joshoua1/Movie_Recommendation_system',
+    demo: 'https://movie-recommendation-system-snowy.vercel.app/'
   },
   {
     id: 'briefly', title: 'Briefly', category: 'ml', featured: true,
@@ -82,14 +89,6 @@ const projects = [
     category: 'web'
   },
   {
-    id: 6,
-    title: 'Movie Recommendation System',
-    description: 'I cleaned movie titles, converted them to TF-IDF vectors and used cosine similarity to suggest films in an interactive Jupyter notebook.',
-    image: movieImage,
-    link: 'https://github.com/Joshoua1/Movie_Recommendation_system',
-    category: 'ml'
-  },
-  {
     id: 7,
     title: 'House Price Prediction',
     description: 'A Python web app that uses property features to estimate house prices. Built with Django and Flask.',
@@ -107,9 +106,71 @@ const projects = [
   }
 ];
 
+function Screenshot({ item }) {
+  const modal = useRef(null);
+  return <>
+    <button className="preview" aria-label={'Enlarge ' + item.title} onClick={() => modal.current.showModal()}>
+      <img loading="lazy" src={item.image} alt="" />
+      <Expand size={18} />
+    </button>
+    <dialog ref={modal} aria-label={item.title} onClick={event => {
+      if (event.target === modal.current) modal.current.close();
+    }}>
+      <div className="row">
+        <strong>{item.title}</strong>
+        <button aria-label="Close preview" onClick={() => modal.current.close()}><X size={20}/></button>
+      </div>
+      <img loading="lazy" src={item.image} alt={item.title + ' screenshot'} />
+    </dialog>
+  </>;
+}
+
+function Gallery({ items }) {
+  const [index, setIndex] = useState(0);
+  const start = useRef(null);
+  const count = items.length;
+  if (!count) return null;
+  const current = items[index];
+  const move = delta => setIndex(i => (i + delta + count) % count);
+  const offsets = count === 1 ? [0] : count === 2 ? [0, 1] : [-1, 0, 1];
+  return <div className="showcase" role="region" aria-label="Project carousel">
+    <div className="show-copy">
+      <small>{categories[current.category]} · {index + 1} / {count}</small>
+      <h2 aria-live="polite">{current.title}</h2>
+      <div className="show-buttons">
+        {count > 1 && <>
+          <button aria-label="Previous project" onClick={() => move(-1)}><ChevronLeft/></button>
+          <button aria-label="Next project" onClick={() => move(1)}><ChevronRight/></button>
+        </>}
+        <a href={'#project-' + current.id}>View details ↓</a>
+      </div>
+    </div>
+    <div className="deck" aria-hidden="true"
+      onTouchStart={e => { start.current = e.touches[0].clientX; }}
+      onTouchEnd={e => {
+        const dx = e.changedTouches[0].clientX - start.current;
+        if (start.current !== null && Math.abs(dx) > 42) move(dx < 0 ? 1 : -1);
+        start.current = null;
+      }}>
+      {offsets.map(offset => {
+        const item = items[(index + offset + count) % count];
+        return <div key={item.id} className="slide" data-offset={offset}>
+          {item.image ? <img src={item.image} alt="" draggable={false}/> :
+            <div className="project-art sky"><item.icon size={46}/>{item.title}</div>}
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
 export default function Projects({ featured = false }) {
   const [filter, setFilter] = useState('All');
-  const items = projects.filter(item => featured ? item.featured : filter === 'All' || item.category === filter);
+  const [query, setQuery] = useState('');
+  const items = projects.filter(item => {
+    if (featured) return item.featured;
+    const text = [item.title, item.stack, item.description].join(' ').toLowerCase();
+    return (filter === 'All' || item.category === filter) && text.includes(query.trim().toLowerCase());
+  });
   const Title = featured ? 'h2' : 'h1';
   return <section>
     <div className="row">
@@ -117,16 +178,24 @@ export default function Projects({ featured = false }) {
       {featured && <Link to="/projects">All projects →</Link>}
     </div>
     {!featured && <>
-      <p>Explore my work in machine learning, simulations and web development.</p>
+      <Gallery key={items.map(item => item.id).join()} items={items}/>
+      <div className="row tools">
+      <label className="search">
+        <Search size={18}/>
+        <input type="search" aria-label="Search projects" placeholder="Search projects or tools" value={query}
+          onChange={event => setQuery(event.target.value)} />
+      </label>
       <div className="filters" role="group" aria-label="Filter projects">
         {Object.entries({ All: 'All', ...categories }).map(([key, label]) =>
           <button key={key} aria-pressed={key === filter} onClick={() => setFilter(key)}>{label}</button>
         )}
       </div>
+      </div>
+      <div role="status" className="result">{items.length ? items.length + (items.length === 1 ? ' project' : ' projects') : 'No matches. Try a different search or category.'}</div>
     </>}
     <div className="grid">{items.map(item =>
-      <article key={item.id}>
-        {item.image ? <img loading="lazy" src={item.image} alt="" /> :
+      <article key={item.id} id={'project-' + item.id} tabIndex={-1}>
+        {item.image ? <Screenshot item={item}/> :
           <div className={'project-art ' + item.id} aria-hidden="true">
             <item.icon size={62} strokeWidth={1.4}/>{item.title}
           </div>}
